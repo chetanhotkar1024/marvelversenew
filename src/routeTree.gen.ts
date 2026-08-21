@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BrowseUniverseRouteImport } from './routes/browse.$universe'
+import { Route as TitleSlugRouteImport } from './routes/title.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const BrowseUniverseRoute = BrowseUniverseRouteImport.update({
   path: '/browse/$universe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TitleSlugRoute = TitleSlugRouteImport.update({
+  id: '/title/$slug',
+  path: '/title/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/browse/$universe': typeof BrowseUniverseRoute
+  '/title/$slug': typeof TitleSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/browse/$universe': typeof BrowseUniverseRoute
+  '/title/$slug': typeof TitleSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/browse/$universe': typeof BrowseUniverseRoute
+  '/title/$slug': typeof TitleSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/browse/$universe'
+  fullPaths: '/' | '/browse/$universe' | '/title/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/browse/$universe'
-  id: '__root__' | '/' | '/browse/$universe'
+  to: '/' | '/browse/$universe' | '/title/$slug'
+  id: '__root__' | '/' | '/browse/$universe' | '/title/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BrowseUniverseRoute: typeof BrowseUniverseRoute
+  TitleSlugRoute: typeof TitleSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BrowseUniverseRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/title/$slug': {
+      id: '/title/$slug'
+      path: '/title/$slug'
+      fullPath: '/title/$slug'
+      preLoaderRoute: typeof TitleSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BrowseUniverseRoute: BrowseUniverseRoute,
+  TitleSlugRoute: TitleSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
