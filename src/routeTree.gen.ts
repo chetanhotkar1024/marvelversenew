@@ -10,12 +10,42 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as QuizRouteImport } from './routes/quiz'
+import { Route as SearchRouteImport } from './routes/search'
+import { Route as TimelineRouteImport } from './routes/timeline'
+import { Route as TrackerRouteImport } from './routes/tracker'
 import { Route as BrowseUniverseRouteImport } from './routes/browse.$universe'
 import { Route as TitleSlugRouteImport } from './routes/title.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuizRoute = QuizRouteImport.update({
+  id: '/quiz',
+  path: '/quiz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TimelineRoute = TimelineRouteImport.update({
+  id: '/timeline',
+  path: '/timeline',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrackerRoute = TrackerRouteImport.update({
+  id: '/tracker',
+  path: '/tracker',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BrowseUniverseRoute = BrowseUniverseRouteImport.update({
@@ -31,30 +61,75 @@ const TitleSlugRoute = TitleSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/quiz': typeof QuizRoute
+  '/search': typeof SearchRoute
+  '/timeline': typeof TimelineRoute
+  '/tracker': typeof TrackerRoute
   '/browse/$universe': typeof BrowseUniverseRoute
   '/title/$slug': typeof TitleSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/quiz': typeof QuizRoute
+  '/search': typeof SearchRoute
+  '/timeline': typeof TimelineRoute
+  '/tracker': typeof TrackerRoute
   '/browse/$universe': typeof BrowseUniverseRoute
   '/title/$slug': typeof TitleSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/quiz': typeof QuizRoute
+  '/search': typeof SearchRoute
+  '/timeline': typeof TimelineRoute
+  '/tracker': typeof TrackerRoute
   '/browse/$universe': typeof BrowseUniverseRoute
   '/title/$slug': typeof TitleSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/browse/$universe' | '/title/$slug'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/quiz'
+    | '/search'
+    | '/timeline'
+    | '/tracker'
+    | '/browse/$universe'
+    | '/title/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/browse/$universe' | '/title/$slug'
-  id: '__root__' | '/' | '/browse/$universe' | '/title/$slug'
+  to:
+    | '/'
+    | '/auth'
+    | '/quiz'
+    | '/search'
+    | '/timeline'
+    | '/tracker'
+    | '/browse/$universe'
+    | '/title/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth'
+    | '/quiz'
+    | '/search'
+    | '/timeline'
+    | '/tracker'
+    | '/browse/$universe'
+    | '/title/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
+  QuizRoute: typeof QuizRoute
+  SearchRoute: typeof SearchRoute
+  TimelineRoute: typeof TimelineRoute
+  TrackerRoute: typeof TrackerRoute
   BrowseUniverseRoute: typeof BrowseUniverseRoute
   TitleSlugRoute: typeof TitleSlugRoute
 }
@@ -66,6 +141,41 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quiz': {
+      id: '/quiz'
+      path: '/quiz'
+      fullPath: '/quiz'
+      preLoaderRoute: typeof QuizRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/timeline': {
+      id: '/timeline'
+      path: '/timeline'
+      fullPath: '/timeline'
+      preLoaderRoute: typeof TimelineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tracker': {
+      id: '/tracker'
+      path: '/tracker'
+      fullPath: '/tracker'
+      preLoaderRoute: typeof TrackerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/browse/$universe': {
@@ -87,6 +197,11 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
+  QuizRoute: QuizRoute,
+  SearchRoute: SearchRoute,
+  TimelineRoute: TimelineRoute,
+  TrackerRoute: TrackerRoute,
   BrowseUniverseRoute: BrowseUniverseRoute,
   TitleSlugRoute: TitleSlugRoute,
 }
