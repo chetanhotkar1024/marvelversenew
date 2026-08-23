@@ -28,7 +28,7 @@ export const Route = createFileRoute("/quiz")({
 
 interface Question {
   prompt: string;
-  poster?: string | null;
+  poster?: string | null | undefined;
   options: string[];
   answer: string;
 }
