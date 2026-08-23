@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as TimelineRouteImport } from './routes/timeline'
+import { Route as TrackerRouteImport } from './routes/tracker'
 import { Route as BrowseUniverseRouteImport } from './routes/browse.$universe'
 import { Route as TitleSlugRouteImport } from './routes/title.$slug'
 
@@ -22,6 +23,11 @@ const IndexRoute = IndexRouteImport.update({
 const TimelineRoute = TimelineRouteImport.update({
   id: '/timeline',
   path: '/timeline',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrackerRoute = TrackerRouteImport.update({
+  id: '/tracker',
+  path: '/tracker',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BrowseUniverseRoute = BrowseUniverseRouteImport.update({
@@ -38,12 +44,14 @@ const TitleSlugRoute = TitleSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/timeline': typeof TimelineRoute
+  '/tracker': typeof TrackerRoute
   '/browse/$universe': typeof BrowseUniverseRoute
   '/title/$slug': typeof TitleSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/timeline': typeof TimelineRoute
+  '/tracker': typeof TrackerRoute
   '/browse/$universe': typeof BrowseUniverseRoute
   '/title/$slug': typeof TitleSlugRoute
 }
@@ -51,20 +59,29 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/timeline': typeof TimelineRoute
+  '/tracker': typeof TrackerRoute
   '/browse/$universe': typeof BrowseUniverseRoute
   '/title/$slug': typeof TitleSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/timeline' | '/browse/$universe' | '/title/$slug'
+  fullPaths:
+    '/' | '/timeline' | '/tracker' | '/browse/$universe' | '/title/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/timeline' | '/browse/$universe' | '/title/$slug'
-  id: '__root__' | '/' | '/timeline' | '/browse/$universe' | '/title/$slug'
+  to: '/' | '/timeline' | '/tracker' | '/browse/$universe' | '/title/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/timeline'
+    | '/tracker'
+    | '/browse/$universe'
+    | '/title/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   TimelineRoute: typeof TimelineRoute
+  TrackerRoute: typeof TrackerRoute
   BrowseUniverseRoute: typeof BrowseUniverseRoute
   TitleSlugRoute: typeof TitleSlugRoute
 }
@@ -83,6 +100,13 @@ declare module '@tanstack/react-router' {
       path: '/timeline'
       fullPath: '/timeline'
       preLoaderRoute: typeof TimelineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tracker': {
+      id: '/tracker'
+      path: '/tracker'
+      fullPath: '/tracker'
+      preLoaderRoute: typeof TrackerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/browse/$universe': {
@@ -105,6 +129,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   TimelineRoute: TimelineRoute,
+  TrackerRoute: TrackerRoute,
   BrowseUniverseRoute: BrowseUniverseRoute,
   TitleSlugRoute: TitleSlugRoute,
 }
