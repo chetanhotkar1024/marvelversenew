@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as TimelineRouteImport } from './routes/timeline'
 import { Route as BrowseUniverseRouteImport } from './routes/browse.$universe'
 import { Route as TitleSlugRouteImport } from './routes/title.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TimelineRoute = TimelineRouteImport.update({
+  id: '/timeline',
+  path: '/timeline',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BrowseUniverseRoute = BrowseUniverseRouteImport.update({
@@ -31,30 +37,34 @@ const TitleSlugRoute = TitleSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/timeline': typeof TimelineRoute
   '/browse/$universe': typeof BrowseUniverseRoute
   '/title/$slug': typeof TitleSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/timeline': typeof TimelineRoute
   '/browse/$universe': typeof BrowseUniverseRoute
   '/title/$slug': typeof TitleSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/timeline': typeof TimelineRoute
   '/browse/$universe': typeof BrowseUniverseRoute
   '/title/$slug': typeof TitleSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/browse/$universe' | '/title/$slug'
+  fullPaths: '/' | '/timeline' | '/browse/$universe' | '/title/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/browse/$universe' | '/title/$slug'
-  id: '__root__' | '/' | '/browse/$universe' | '/title/$slug'
+  to: '/' | '/timeline' | '/browse/$universe' | '/title/$slug'
+  id: '__root__' | '/' | '/timeline' | '/browse/$universe' | '/title/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  TimelineRoute: typeof TimelineRoute
   BrowseUniverseRoute: typeof BrowseUniverseRoute
   TitleSlugRoute: typeof TitleSlugRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/timeline': {
+      id: '/timeline'
+      path: '/timeline'
+      fullPath: '/timeline'
+      preLoaderRoute: typeof TimelineRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/browse/$universe': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  TimelineRoute: TimelineRoute,
   BrowseUniverseRoute: BrowseUniverseRoute,
   TitleSlugRoute: TitleSlugRoute,
 }
