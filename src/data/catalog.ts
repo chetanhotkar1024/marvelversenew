@@ -147,3 +147,26 @@ export const totalRuntimeMinutes = titles.reduce(
   (sum, t) => sum + (t.runtime ?? 0) + (t.episodes ?? 0) * 42,
   0,
 );
+
+/** Distinct MCU-style phases present in the data, in a sensible display order. */
+export const phases: string[] = (() => {
+  const found = new Set<string>();
+  for (const t of titles) if (t.phase) found.add(t.phase);
+  const order = ["Phase 1", "Phase 2", "Phase 3", "Phase 4", "Phase 5", "Phase 6", "Upcoming", "Future"];
+  return [...found].sort((a, b) => {
+    const ai = order.indexOf(a);
+    const bi = order.indexOf(b);
+    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi) || a.localeCompare(b);
+  });
+})();
+
+/** Distinct formats present in the data (Movie, TV Series, Animated Series…). */
+export const formats: string[] = [...new Set(titles.map((t) => t.format).filter(Boolean) as string[])].sort();
+
+/** Numeric in-universe year when the story is set, or null when unknown. */
+export function timelineYear(t: Title): number | null {
+  const raw = t.setIn;
+  if (raw == null) return null;
+  const n = typeof raw === "number" ? raw : parseInt(String(raw), 10);
+  return Number.isFinite(n) ? n : null;
+}
