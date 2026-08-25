@@ -53,7 +53,7 @@ export function SiteHeader() {
             <Link
               key={item.label}
               to={item.to}
-              params={"params" in item ? item.params : undefined}
+              params={("params" in item ? item.params : {}) as never}
               className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               activeProps={{ className: "bg-secondary text-foreground" }}
             >
@@ -142,7 +142,7 @@ export function SiteHeader() {
               <Link
                 key={item.label}
                 to={item.to}
-                params={"params" in item ? item.params : undefined}
+                params={("params" in item ? item.params : {}) as never}
                 className="block rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground"
               >
                 {item.label}
