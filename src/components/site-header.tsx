@@ -1,6 +1,8 @@
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { LogOut, Menu, Search, Shield, User as UserIcon, X } from "lucide-react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { LogOut, Menu, Shield, User as UserIcon, X } from "lucide-react";
 import { useEffect, useState } from "react";
+
+import { LiveSearch } from "@/components/live-search";
 
 import { universes } from "@/data/catalog";
 import { useAuth } from "@/lib/auth";
@@ -17,10 +19,8 @@ const NAV = [
 export function SiteHeader() {
   const { user, profile, signOut } = useAuth();
   const { isGuest, entries } = useLibrary();
-  const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
 
   useEffect(() => {
     setOpen(false);
@@ -29,12 +29,6 @@ export function SiteHeader() {
   const tracked = Object.keys(entries).length;
   const name = profile?.display_name || profile?.username || user?.email?.split("@")[0];
 
-  function submitSearch(e: React.FormEvent) {
-    e.preventDefault();
-    const q = query.trim();
-    if (!q) return;
-    void navigate({ to: "/search", search: { q } });
-  }
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/80 bg-background/85 backdrop-blur-xl">
@@ -62,18 +56,9 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <form onSubmit={submitSearch} className="ml-auto hidden items-center md:flex">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search titles, cast…"
-              aria-label="Search"
-              className="h-9 w-56 rounded-full border border-input bg-surface pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-primary"
-            />
-          </div>
-        </form>
+        <div className="ml-auto hidden w-64 md:block">
+          <LiveSearch />
+        </div>
 
         <div className="ml-auto flex items-center gap-2 md:ml-0">
           {user ? (
@@ -129,15 +114,9 @@ export function SiteHeader() {
       {open && (
         <div className="border-t border-border bg-background md:hidden">
           <div className="space-y-1 px-4 py-3">
-            <form onSubmit={submitSearch} className="pb-2">
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search titles, cast…"
-                aria-label="Search"
-                className="h-10 w-full rounded-md border border-input bg-surface px-3 text-sm outline-none focus:border-primary"
-              />
-            </form>
+            <div className="pb-2">
+              <LiveSearch onNavigate={() => setOpen(false)} />
+            </div>
             {NAV.map((item) => (
               <Link
                 key={item.label}
