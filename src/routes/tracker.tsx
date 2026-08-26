@@ -1,5 +1,17 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { RotateCcw } from "lucide-react";
 import { useMemo, useState } from "react";
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 import { TitleGrid } from "@/components/title-card";
 import { getTitle, isSeries, titles, universes } from "@/data/catalog";
@@ -27,9 +39,43 @@ export const Route = createFileRoute("/tracker")({
 
 const WATCHED_STATES: WatchStatus[] = ["watched", "masterpiece", "rewatching"];
 
+/** Titles that have actually been released — the denominator for completion. */
+const RELEASED = titles.filter((t) => t.year);
+
+function ProgressRing({ pct }: { pct: number }) {
+  const r = 54;
+  const c = 2 * Math.PI * r;
+  return (
+    <div className="relative h-36 w-36 shrink-0">
+      <svg viewBox="0 0 128 128" className="h-full w-full -rotate-90">
+        <circle cx="64" cy="64" r={r} fill="none" stroke="hsl(var(--secondary))" strokeWidth="10" />
+        <circle
+          cx="64"
+          cy="64"
+          r={r}
+          fill="none"
+          stroke="hsl(var(--primary))"
+          strokeWidth="10"
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={c - (Math.min(100, Math.max(0, pct)) / 100) * c}
+          style={{ transition: "stroke-dashoffset 700ms ease" }}
+        />
+      </svg>
+      <div className="absolute inset-0 grid place-items-center text-center">
+        <div>
+          <p className="display-title text-3xl leading-none">{pct}%</p>
+          <p className="text-xs text-muted-foreground">complete</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Tracker() {
   const { entries, isGuest, loading, resetAll } = useLibrary();
   const [filter, setFilter] = useState<WatchStatus | "favorites">("watched");
+  const [confirmReset, setConfirmReset] = useState(false);
 
   const stats = useMemo(() => {
     const list = Object.values(entries);
@@ -49,7 +95,7 @@ function Tracker() {
       favorites: list.filter((e) => e.favorite).length,
       tracked: list.length,
       hours: Math.round(minutes / 60),
-      pct: Math.round((watched.length / titles.length) * 100),
+      pct: RELEASED.length ? Math.round((watched.length / RELEASED.length) * 100) : 0,
       perUniverse,
     };
   }, [entries]);
@@ -83,38 +129,66 @@ function Tracker() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+      <div className="flex flex-wrap items-center gap-6">
+        <ProgressRing pct={stats.pct} />
+        <div className="min-w-0 flex-1">
           <h1 className="display-title text-4xl sm:text-5xl">Your tracker</h1>
           <p className="mt-2 text-sm text-muted-foreground">
+            {stats.watched} of {RELEASED.length} released Marvel titles completed.{" "}
             {isGuest
-              ? "Guest mode — progress lives on this device only."
+              ? "Progress is saved on this device only."
               : "Synced to your account across every device."}
           </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {isGuest && (
+              <Link
+                to="/auth"
+                className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
+              >
+                Sign in to sync
+              </Link>
+            )}
+            <button
+              onClick={() => setConfirmReset(true)}
+              className="flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm text-muted-foreground transition-colors hover:border-destructive hover:text-foreground"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Reset
+            </button>
+          </div>
         </div>
-        {isGuest ? (
-          <Link
-            to="/auth"
-            className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
-          >
-            Sign in to sync
-          </Link>
-        ) : (
-          <button
-            onClick={() => resetAll()}
-            className="rounded-full border border-border px-5 py-2.5 text-sm text-muted-foreground hover:border-destructive hover:text-foreground"
-          >
-            Clear library
-          </button>
-        )}
       </div>
+
+      <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reset your tracking?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will remove your watched statuses, favorites, ratings and episode progress
+              {isGuest ? " saved on this device" : " from your account"}. This action cannot be
+              undone. Your profile and settings are not affected.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                resetAll();
+                setConfirmReset(false);
+              }}
+            >
+              Reset tracking
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {loading ? (
         <p className="py-20 text-center text-sm text-muted-foreground">Loading your library…</p>
       ) : (
         <>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat label="Completion" value={`${stats.pct}%`} sub={`${stats.watched}/${titles.length}`} />
+            <Stat label="Completion" value={`${stats.pct}%`} sub={`${stats.watched}/${RELEASED.length} released`} />
             <Stat label="Hours watched" value={`${stats.hours}h`} sub="approximate" />
             <Stat label="Favorites" value={String(stats.favorites)} sub="hearted titles" />
             <Stat label="Tracked" value={String(stats.tracked)} sub="titles in your list" />
