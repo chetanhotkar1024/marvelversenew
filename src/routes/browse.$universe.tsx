@@ -3,8 +3,10 @@ import { useMemo, useState } from "react";
 
 import { TitleGrid } from "@/components/title-card";
 import {
-  isSeries,
+  formats,
+  phases,
   releaseSorted,
+  timelineSorted,
   titles,
   titlesInUniverse,
   universeByKey,
@@ -13,9 +15,12 @@ import {
 import { STATUS_LABEL, useLibrary, type WatchStatus } from "@/lib/library";
 import { cn } from "@/lib/utils";
 
-type SortKey = "release" | "rating" | "title";
-type FormatFilter = "all" | "movies" | "series";
+type SortKey = "release" | "newest" | "rating" | "title-az" | "title-za" | "timeline";
+type ProgressFilter = "all" | "watched" | "unwatched" | "in-progress";
 type TrackFilter = "all" | "tracked" | "untracked" | "favorites";
+
+const WATCHED_STATES: WatchStatus[] = ["watched", "masterpiece", "rewatching"];
+
 
 export const Route = createFileRoute("/browse/$universe")({
   loader: ({ params }) => {
