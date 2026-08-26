@@ -212,13 +212,14 @@ function Select({
   options: [string, string][];
 }) {
   return (
-    <label className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground">
+    <label className="flex min-w-0 flex-col gap-1 text-xs uppercase tracking-wider text-muted-foreground">
       {label}
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded-md border border-input bg-surface px-2 py-1.5 text-sm normal-case tracking-normal text-foreground outline-none focus:border-primary"
+        className="w-full rounded-md border border-input bg-surface px-2 py-2 text-sm normal-case tracking-normal text-foreground outline-none focus:border-primary"
       >
+
         {options.map(([v, l]) => (
           <option key={v} value={v}>
             {l}
