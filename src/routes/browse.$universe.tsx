@@ -49,7 +49,9 @@ function Browse() {
   const { universe } = Route.useLoaderData();
   const { entries } = useLibrary();
   const [sort, setSort] = useState<SortKey>("release");
-  const [format, setFormat] = useState<FormatFilter>("all");
+  const [format, setFormat] = useState<string>("all");
+  const [phase, setPhase] = useState<string>("all");
+  const [progress, setProgress] = useState<ProgressFilter>("all");
   const [track, setTrack] = useState<TrackFilter>("all");
 
   const meta = universeByKey(universe);
@@ -57,16 +59,29 @@ function Browse() {
 
   const list = useMemo(() => {
     let out = base;
-    if (format === "movies") out = out.filter((t) => !isSeries(t));
-    if (format === "series") out = out.filter((t) => isSeries(t));
+    if (format !== "all") out = out.filter((t) => t.format === format);
+    if (phase !== "all") out = out.filter((t) => t.phase === phase);
+
+    if (progress !== "all") {
+      out = out.filter((t) => {
+        const status = entries[t.slug]?.status;
+        if (progress === "watched") return status ? WATCHED_STATES.includes(status) : false;
+        if (progress === "in-progress") return status === "watching";
+        return !status || !WATCHED_STATES.includes(status);
+      });
+    }
+
     if (track === "tracked") out = out.filter((t) => entries[t.slug]);
     if (track === "untracked") out = out.filter((t) => !entries[t.slug]);
     if (track === "favorites") out = out.filter((t) => entries[t.slug]?.favorite);
 
     if (sort === "release") return releaseSorted(out);
+    if (sort === "newest") return [...out].sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+    if (sort === "timeline") return timelineSorted(out);
     if (sort === "rating") return [...out].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+    if (sort === "title-za") return [...out].sort((a, b) => b.title.localeCompare(a.title));
     return [...out].sort((a, b) => a.title.localeCompare(b.title));
-  }, [base, format, track, sort, entries]);
+  }, [base, format, phase, progress, track, sort, entries]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
@@ -78,7 +93,7 @@ function Browse() {
       </p>
 
       <div className="mt-6 flex flex-wrap gap-2">
-        <Chip to="all" active={universe === "all"} label={`All (${titles.length})`} />
+        <Chip to="all" active={universe === "all"} label={`All Marvel (${titles.length})`} />
         {universes.map((u) => (
           <Chip
             key={u.key}
@@ -89,25 +104,41 @@ function Browse() {
         ))}
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-4 border-y border-border py-3">
-        <Select
-          label="Format"
-          value={format}
-          onChange={(v) => setFormat(v as FormatFilter)}
-          options={[
-            ["all", "All"],
-            ["movies", "Movies"],
-            ["series", "Series"],
-          ]}
-        />
+      <div className="panel mt-6 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
         <Select
           label="Sort"
           value={sort}
           onChange={(v) => setSort(v as SortKey)}
           options={[
             ["release", "Release order"],
+            ["newest", "Newest first"],
+            ["timeline", "Timeline date"],
             ["rating", "Rating"],
-            ["title", "A–Z"],
+            ["title-az", "Title A–Z"],
+            ["title-za", "Title Z–A"],
+          ]}
+        />
+        <Select
+          label="Phase"
+          value={phase}
+          onChange={setPhase}
+          options={[["all", "All phases"], ...phases.map((p) => [p, p] as [string, string])]}
+        />
+        <Select
+          label="Format"
+          value={format}
+          onChange={setFormat}
+          options={[["all", "All formats"], ...formats.map((f) => [f, f] as [string, string])]}
+        />
+        <Select
+          label="Progress"
+          value={progress}
+          onChange={(v) => setProgress(v as ProgressFilter)}
+          options={[
+            ["all", "Everything"],
+            ["watched", "Watched"],
+            ["unwatched", "Unwatched"],
+            ["in-progress", "In progress"],
           ]}
         />
         <Select
@@ -121,8 +152,23 @@ function Browse() {
             ["favorites", "Favorites"],
           ]}
         />
-        <span className="ml-auto text-xs text-muted-foreground">{list.length} titles</span>
+        <div className="flex items-center justify-between gap-3 sm:col-span-2 lg:col-span-3">
+          <button
+            onClick={() => {
+              setSort("release");
+              setFormat("all");
+              setPhase("all");
+              setProgress("all");
+              setTrack("all");
+            }}
+            className="rounded-full border border-border px-3.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+          >
+            Reset filters
+          </button>
+          <span className="text-xs text-muted-foreground">{list.length} titles</span>
+        </div>
       </div>
+
 
       <div className="mt-6">
         {list.length > 0 ? (
