@@ -48,13 +48,13 @@ function ProgressRing({ pct }: { pct: number }) {
   return (
     <div className="relative h-36 w-36 shrink-0">
       <svg viewBox="0 0 128 128" className="h-full w-full -rotate-90">
-        <circle cx="64" cy="64" r={r} fill="none" stroke="hsl(var(--secondary))" strokeWidth="10" />
+        <circle cx="64" cy="64" r={r} fill="none" stroke="var(--secondary)" strokeWidth="10" />
         <circle
           cx="64"
           cy="64"
           r={r}
           fill="none"
-          stroke="hsl(var(--primary))"
+          stroke="var(--primary)"
           strokeWidth="10"
           strokeLinecap="round"
           strokeDasharray={c}
