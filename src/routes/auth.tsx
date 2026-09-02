@@ -76,7 +76,7 @@ function AuthPage() {
       </p>
 
       <div className="panel mt-8 p-6">
-        <form
+        <form onSubmit={(e) => void submit(e)} className="space-y-3">
           {mode === "signup" && (
             <Field
               label="Display name"
