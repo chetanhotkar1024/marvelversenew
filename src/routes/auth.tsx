@@ -27,8 +27,7 @@ export const Route = createFileRoute("/auth")({
 type Mode = "signin" | "signup" | "reset";
 
 function AuthPage() {
-  const { user, loading, signInWithPassword, signUpWithPassword, signInWithGoogle, resetPassword } =
-    useAuth();
+  const { user, loading, signInWithPassword, signUpWithPassword, resetPassword } = useAuth();
   const navigate = useNavigate();
 
   const [mode, setMode] = useState<Mode>("signin");
@@ -86,19 +85,7 @@ function AuthPage() {
       </p>
 
       <div className="panel mt-8 p-6">
-        <button
-          onClick={() => void google()}
-          disabled={busy}
-          className="flex w-full items-center justify-center gap-2 rounded-full border border-border bg-secondary px-5 py-3 text-sm font-semibold transition-colors hover:border-primary disabled:opacity-60"
-        >
-          Continue with Google
-        </button>
-
-        <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
-        </div>
-
-        <form onSubmit={(e) => void submit(e)} className="space-y-3">
+        <form
           {mode === "signup" && (
             <Field
               label="Display name"
