@@ -64,15 +64,6 @@ function AuthPage() {
     }
   }
 
-  async function google() {
-    setBusy(true);
-    const res = await signInWithGoogle();
-    if (res.error) {
-      setError(res.error);
-      setBusy(false);
-    }
-  }
-
   return (
     <div className="mx-auto flex max-w-md flex-col px-4 py-16">
       <h1 className="display-title text-center text-4xl">
