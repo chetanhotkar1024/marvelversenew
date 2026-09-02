@@ -1,4 +1,5 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Eye, EyeOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -27,8 +28,7 @@ export const Route = createFileRoute("/auth")({
 type Mode = "signin" | "signup" | "reset";
 
 function AuthPage() {
-  const { user, loading, signInWithPassword, signUpWithPassword, signInWithGoogle, resetPassword } =
-    useAuth();
+  const { user, loading, signInWithPassword, signUpWithPassword, resetPassword } = useAuth();
   const navigate = useNavigate();
 
   const [mode, setMode] = useState<Mode>("signin");
@@ -65,15 +65,6 @@ function AuthPage() {
     }
   }
 
-  async function google() {
-    setBusy(true);
-    const res = await signInWithGoogle();
-    if (res.error) {
-      setError(res.error);
-      setBusy(false);
-    }
-  }
-
   return (
     <div className="mx-auto flex max-w-md flex-col px-4 py-16">
       <h1 className="display-title text-center text-4xl">
@@ -86,18 +77,6 @@ function AuthPage() {
       </p>
 
       <div className="panel mt-8 p-6">
-        <button
-          onClick={() => void google()}
-          disabled={busy}
-          className="flex w-full items-center justify-center gap-2 rounded-full border border-border bg-secondary px-5 py-3 text-sm font-semibold transition-colors hover:border-primary disabled:opacity-60"
-        >
-          Continue with Google
-        </button>
-
-        <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
-        </div>
-
         <form onSubmit={(e) => void submit(e)} className="space-y-3">
           {mode === "signup" && (
             <Field
@@ -184,20 +163,36 @@ function Field({
   required?: boolean;
   placeholder?: string;
 }) {
+  const [showPassword, setShowPassword] = useState(false);
+  const isPassword = type === "password";
+
   return (
     <label className="block">
       <span className="mb-1 block text-xs uppercase tracking-wider text-muted-foreground">{label}</span>
-      <input
-        type={type}
-        value={value}
-        required={required ?? false}
-        placeholder={placeholder ?? ""}
-        autoComplete={type === "password" ? "current-password" : "on"}
-        onChange={(e) => onChange(e.target.value)}
-        className={cn(
-          "w-full rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm outline-none focus:border-primary",
+      <div className="relative">
+        <input
+          type={isPassword && !showPassword ? "password" : "text"}
+          value={value}
+          required={required ?? false}
+          placeholder={placeholder ?? ""}
+          autoComplete={isPassword ? "current-password" : "on"}
+          onChange={(e) => onChange(e.target.value)}
+          className={cn(
+            "w-full rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm outline-none focus:border-primary",
+            isPassword && "pr-11",
+          )}
+        />
+        {isPassword && (
+          <button
+            type="button"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            onClick={() => setShowPassword((visible) => !visible)}
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-2 text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
         )}
-      />
+      </div>
     </label>
   );
 }
