@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "sdk_version": "1.0.0",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://tpbassekoqbikxdrnyjz.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "marvelverse-production-fortify",
+      "version": "0.1.0",
+      "title": "MarvelVerse Production Fortify"
+    },
+    "tools": [
+      {
+        "name": "search_titles",
+        "title": "Search Marvel titles",
+        "description": "Search the MarvelVerse catalog of Marvel movies and series by title, cast member or genre. Optionally filter by universe.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Search text: a title, actor or genre."
+            },
+            "universe": {
+              "description": "Optional universe key filter: mcu, sony, fox, marvel-tv, animated, legacy.",
+              "type": "string"
+            },
+            "limit": {
+              "description": "Max results (default 10).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          "required": [
+            "query"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_title",
+        "title": "Get title details",
+        "description": "Get full details for one Marvel title by its slug: overview, cast, director, runtime, phase and in-story year.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "slug": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Catalog slug, e.g. avengers-endgame."
+            }
+          },
+          "required": [
+            "slug"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_library",
+        "title": "List my tracked titles",
+        "description": "List the signed-in user's tracked MarvelVerse titles with their watch status, favorite flag and rating.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "status": {
+              "description": "Only return entries with this watch status.",
+              "type": "string",
+              "enum": [
+                "watching",
+                "watched",
+                "masterpiece",
+                "dropped",
+                "plan-to-watch",
+                "rewatching"
+              ]
+            },
+            "favoritesOnly": {
+              "description": "Only return favorited titles.",
+              "type": "boolean"
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "tracker_stats",
+        "title": "My tracker stats",
+        "description": "Summarize the signed-in user's MarvelVerse progress: titles completed, percent of the released catalog, approximate hours watched and per-universe breakdown.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "set_watch_status",
+        "title": "Update my tracking for a title",
+        "description": "Set the watch status, favorite flag or rating for one Marvel title in the signed-in user's library. Syncs to the app on every device.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "slug": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Catalog slug, e.g. avengers-endgame."
+            },
+            "status": {
+              "description": "New watch status.",
+              "type": "string",
+              "enum": [
+                "watching",
+                "watched",
+                "masterpiece",
+                "dropped",
+                "plan-to-watch",
+                "rewatching"
+              ]
+            },
+            "favorite": {
+              "description": "Mark or unmark as favorite.",
+              "type": "boolean"
+            },
+            "rating": {
+              "description": "Personal rating 1-10, or null to clear.",
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "slug"
+          ]
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
