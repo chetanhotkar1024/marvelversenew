@@ -1,4 +1,4 @@
-import { auth, defineMcp } from "@lovable.dev/mcp-js";
+import { auth, defineMcp, type AnyToolDefinition } from "@lovable.dev/mcp-js";
 
 import getTitleTool from "./tools/get-title";
 import listLibraryTool from "./tools/list-library";
@@ -18,5 +18,5 @@ export default defineMcp({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",
   }),
-  tools: [searchTitlesTool, getTitleTool, listLibraryTool, trackerStatsTool, setWatchStatusTool],
+  tools: [searchTitlesTool, getTitleTool, listLibraryTool, trackerStatsTool, setWatchStatusTool] as unknown as AnyToolDefinition[],
 });
