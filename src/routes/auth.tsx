@@ -7,6 +7,10 @@ import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (s: Record<string, unknown>): { next?: string } => {
+    const raw = s['next'];
+    return typeof raw === "string" && raw.startsWith("/") && !raw.startsWith("//") ? { next: raw } : {};
+  },
   head: () => ({
     meta: [
       { title: "Sign In — MarvelVerse" },
@@ -30,6 +34,7 @@ type Mode = "signin" | "signup" | "reset";
 function AuthPage() {
   const { user, loading, signInWithPassword, signUpWithPassword, resetPassword } = useAuth();
   const navigate = useNavigate();
+  const { next } = Route.useSearch();
 
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
@@ -39,8 +44,11 @@ function AuthPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!loading && user) void navigate({ to: "/tracker" });
-  }, [loading, user, navigate]);
+    if (!loading && user) {
+      if (next) window.location.replace(next);
+      else void navigate({ to: "/tracker" });
+    }
+  }, [loading, user, navigate, next]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

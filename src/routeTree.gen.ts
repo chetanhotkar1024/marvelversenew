@@ -12,12 +12,15 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as TimelineRouteImport } from './routes/timeline'
 import { Route as TrackerRouteImport } from './routes/tracker'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as BrowseUniverseRouteImport } from './routes/browse.$universe'
 import { Route as TitleSlugRouteImport } from './routes/title.$slug'
+import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -32,6 +35,11 @@ const AccountRoute = AccountRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QuizRoute = QuizRouteImport.update({
@@ -54,6 +62,12 @@ const TrackerRoute = TrackerRouteImport.update({
   path: '/tracker',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BrowseUniverseRoute = BrowseUniverseRouteImport.update({
   id: '/browse/$universe',
   path: '/browse/$universe',
@@ -64,40 +78,54 @@ const TitleSlugRoute = TitleSlugRouteImport.update({
   path: '/title/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
+  '/mcp': typeof McpRoute
   '/quiz': typeof QuizRoute
   '/search': typeof SearchRoute
   '/timeline': typeof TimelineRoute
   '/tracker': typeof TrackerRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/browse/$universe': typeof BrowseUniverseRoute
   '/title/$slug': typeof TitleSlugRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
+  '/mcp': typeof McpRoute
   '/quiz': typeof QuizRoute
   '/search': typeof SearchRoute
   '/timeline': typeof TimelineRoute
   '/tracker': typeof TrackerRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/browse/$universe': typeof BrowseUniverseRoute
   '/title/$slug': typeof TitleSlugRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
+  '/mcp': typeof McpRoute
   '/quiz': typeof QuizRoute
   '/search': typeof SearchRoute
   '/timeline': typeof TimelineRoute
   '/tracker': typeof TrackerRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/browse/$universe': typeof BrowseUniverseRoute
   '/title/$slug': typeof TitleSlugRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -105,46 +133,58 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/auth'
+    | '/mcp'
     | '/quiz'
     | '/search'
     | '/timeline'
     | '/tracker'
+    | '/.well-known/oauth-protected-resource'
     | '/browse/$universe'
     | '/title/$slug'
+    | '/.lovable/oauth/consent'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/account'
     | '/auth'
+    | '/mcp'
     | '/quiz'
     | '/search'
     | '/timeline'
     | '/tracker'
+    | '/.well-known/oauth-protected-resource'
     | '/browse/$universe'
     | '/title/$slug'
+    | '/.lovable/oauth/consent'
   id:
     | '__root__'
     | '/'
     | '/account'
     | '/auth'
+    | '/mcp'
     | '/quiz'
     | '/search'
     | '/timeline'
     | '/tracker'
+    | '/.well-known/oauth-protected-resource'
     | '/browse/$universe'
     | '/title/$slug'
+    | '/.lovable/oauth/consent'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
   AuthRoute: typeof AuthRoute
+  McpRoute: typeof McpRoute
   QuizRoute: typeof QuizRoute
   SearchRoute: typeof SearchRoute
   TimelineRoute: typeof TimelineRoute
   TrackerRoute: typeof TrackerRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   BrowseUniverseRoute: typeof BrowseUniverseRoute
   TitleSlugRoute: typeof TitleSlugRoute
+  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -168,6 +208,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/quiz': {
@@ -198,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/browse/$universe': {
       id: '/browse/$universe'
       path: '/browse/$universe'
@@ -212,6 +266,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TitleSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.lovable/oauth/consent': {
+      id: '/.lovable/oauth/consent'
+      path: '/.lovable/oauth/consent'
+      fullPath: '/.lovable/oauth/consent'
+      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -219,12 +280,16 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
   AuthRoute: AuthRoute,
+  McpRoute: McpRoute,
   QuizRoute: QuizRoute,
   SearchRoute: SearchRoute,
   TimelineRoute: TimelineRoute,
   TrackerRoute: TrackerRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   BrowseUniverseRoute: BrowseUniverseRoute,
   TitleSlugRoute: TitleSlugRoute,
+  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
