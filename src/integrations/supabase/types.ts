@@ -50,6 +50,39 @@ export type Database = {
         }
         Relationships: []
       }
+      preparation_plans: {
+        Row: {
+          created_at: string
+          id: string
+          mode: string
+          name: string | null
+          options: Json
+          target_slug: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          mode?: string
+          name?: string | null
+          options?: Json
+          target_slug: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mode?: string
+          name?: string | null
+          options?: Json
+          target_slug?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -140,15 +173,96 @@ export type Database = {
         }
         Relationships: []
       }
+      title_connections: {
+        Row: {
+          confidence: Database["public"]["Enums"]["connection_confidence"]
+          created_at: string
+          id: string
+          importance: Database["public"]["Enums"]["connection_importance"]
+          reason: string
+          relationship_type: Database["public"]["Enums"]["connection_type"]
+          source_slug: string
+          target_slug: string
+          updated_at: string
+        }
+        Insert: {
+          confidence?: Database["public"]["Enums"]["connection_confidence"]
+          created_at?: string
+          id?: string
+          importance: Database["public"]["Enums"]["connection_importance"]
+          reason: string
+          relationship_type: Database["public"]["Enums"]["connection_type"]
+          source_slug: string
+          target_slug: string
+          updated_at?: string
+        }
+        Update: {
+          confidence?: Database["public"]["Enums"]["connection_confidence"]
+          created_at?: string
+          id?: string
+          importance?: Database["public"]["Enums"]["connection_importance"]
+          reason?: string
+          relationship_type?: Database["public"]["Enums"]["connection_type"]
+          source_slug?: string
+          target_slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
+      connection_confidence: "confirmed" | "unconfirmed"
+      connection_importance:
+        | "essential"
+        | "recommended"
+        | "optional"
+        | "unconfirmed"
+      connection_type:
+        | "character"
+        | "story"
+        | "timeline"
+        | "universe"
+        | "multiverse"
+        | "event"
+        | "direct_sequel"
+        | "direct_prequel"
+        | "post_credit"
+        | "setup"
+        | "payoff"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -275,6 +389,28 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+      connection_confidence: ["confirmed", "unconfirmed"],
+      connection_importance: [
+        "essential",
+        "recommended",
+        "optional",
+        "unconfirmed",
+      ],
+      connection_type: [
+        "character",
+        "story",
+        "timeline",
+        "universe",
+        "multiverse",
+        "event",
+        "direct_sequel",
+        "direct_prequel",
+        "post_credit",
+        "setup",
+        "payoff",
+      ],
+    },
   },
 } as const
