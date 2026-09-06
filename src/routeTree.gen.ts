@@ -19,6 +19,8 @@ import { Route as TimelineRouteImport } from './routes/timeline'
 import { Route as TrackerRouteImport } from './routes/tracker'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as BrowseUniverseRouteImport } from './routes/browse.$universe'
+import { Route as PrepareIndexRouteImport } from './routes/prepare.index'
+import { Route as PrepareSlugRouteImport } from './routes/prepare.$slug'
 import { Route as TitleSlugRouteImport } from './routes/title.$slug'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 
@@ -73,6 +75,16 @@ const BrowseUniverseRoute = BrowseUniverseRouteImport.update({
   path: '/browse/$universe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrepareIndexRoute = PrepareIndexRouteImport.update({
+  id: '/prepare/',
+  path: '/prepare/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrepareSlugRoute = PrepareSlugRouteImport.update({
+  id: '/prepare/$slug',
+  path: '/prepare/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TitleSlugRoute = TitleSlugRouteImport.update({
   id: '/title/$slug',
   path: '/title/$slug',
@@ -95,7 +107,9 @@ export interface FileRoutesByFullPath {
   '/tracker': typeof TrackerRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/browse/$universe': typeof BrowseUniverseRoute
+  '/prepare/$slug': typeof PrepareSlugRoute
   '/title/$slug': typeof TitleSlugRoute
+  '/prepare/': typeof PrepareIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
 }
 export interface FileRoutesByTo {
@@ -109,7 +123,9 @@ export interface FileRoutesByTo {
   '/tracker': typeof TrackerRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/browse/$universe': typeof BrowseUniverseRoute
+  '/prepare/$slug': typeof PrepareSlugRoute
   '/title/$slug': typeof TitleSlugRoute
+  '/prepare': typeof PrepareIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
 }
 export interface FileRoutesById {
@@ -124,7 +140,9 @@ export interface FileRoutesById {
   '/tracker': typeof TrackerRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/browse/$universe': typeof BrowseUniverseRoute
+  '/prepare/$slug': typeof PrepareSlugRoute
   '/title/$slug': typeof TitleSlugRoute
+  '/prepare/': typeof PrepareIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
 }
 export interface FileRouteTypes {
@@ -140,7 +158,9 @@ export interface FileRouteTypes {
     | '/tracker'
     | '/.well-known/oauth-protected-resource'
     | '/browse/$universe'
+    | '/prepare/$slug'
     | '/title/$slug'
+    | '/prepare/'
     | '/.lovable/oauth/consent'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -154,7 +174,9 @@ export interface FileRouteTypes {
     | '/tracker'
     | '/.well-known/oauth-protected-resource'
     | '/browse/$universe'
+    | '/prepare/$slug'
     | '/title/$slug'
+    | '/prepare'
     | '/.lovable/oauth/consent'
   id:
     | '__root__'
@@ -168,7 +190,9 @@ export interface FileRouteTypes {
     | '/tracker'
     | '/.well-known/oauth-protected-resource'
     | '/browse/$universe'
+    | '/prepare/$slug'
     | '/title/$slug'
+    | '/prepare/'
     | '/.lovable/oauth/consent'
   fileRoutesById: FileRoutesById
 }
@@ -183,7 +207,9 @@ export interface RootRouteChildren {
   TrackerRoute: typeof TrackerRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   BrowseUniverseRoute: typeof BrowseUniverseRoute
+  PrepareSlugRoute: typeof PrepareSlugRoute
   TitleSlugRoute: typeof TitleSlugRoute
+  PrepareIndexRoute: typeof PrepareIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
 }
 
@@ -259,6 +285,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BrowseUniverseRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/prepare/': {
+      id: '/prepare/'
+      path: '/prepare'
+      fullPath: '/prepare/'
+      preLoaderRoute: typeof PrepareIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prepare/$slug': {
+      id: '/prepare/$slug'
+      path: '/prepare/$slug'
+      fullPath: '/prepare/$slug'
+      preLoaderRoute: typeof PrepareSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/title/$slug': {
       id: '/title/$slug'
       path: '/title/$slug'
@@ -288,7 +328,9 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   BrowseUniverseRoute: BrowseUniverseRoute,
+  PrepareSlugRoute: PrepareSlugRoute,
   TitleSlugRoute: TitleSlugRoute,
+  PrepareIndexRoute: PrepareIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
 }
 export const routeTree = rootRouteImport
