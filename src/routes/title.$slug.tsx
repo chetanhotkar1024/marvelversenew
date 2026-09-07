@@ -9,6 +9,7 @@ import { getTitle, isSeries, metaLine, titlesInUniverse, type Title } from "@/da
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { STATUS_OPTIONS, useLibrary } from "@/lib/library";
+import { usePrepareRelevance } from "@/lib/prepare/use-prepare";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/title/$slug")({
@@ -381,5 +382,34 @@ function Reviews({ slug }: { slug: string }) {
         <p className="text-sm text-muted-foreground">No reviews yet — be the first.</p>
       )}
     </section>
+  );
+}
+
+function PrepareLinks({ slug, titleName }: { slug: string; titleName: string }) {
+  const { targets } = usePrepareRelevance(slug);
+  return (
+    <div className="mt-4 space-y-2">
+      <Link
+        to="/prepare/$slug"
+        params={{ slug }}
+        className="inline-flex items-center gap-2 rounded-full border border-primary px-4 py-1.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+      >
+        Prepare for {titleName}
+      </Link>
+      {targets.length > 0 && (
+        <p className="text-xs text-muted-foreground">
+          Needed for{" "}
+          {targets.slice(0, 3).map((t, i) => (
+            <span key={t!.slug}>
+              {i > 0 && ", "}
+              <Link to="/prepare/$slug" params={{ slug: t!.slug }} className="text-primary hover:underline">
+                {t!.title}
+              </Link>
+            </span>
+          ))}
+          {targets.length > 3 && ` +${targets.length - 3} more`}
+        </p>
+      )}
+    </div>
   );
 }
