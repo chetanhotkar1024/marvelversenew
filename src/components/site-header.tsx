@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { to: "/browse/$universe", params: { universe: "all" }, label: "Browse" },
+  { to: "/prepare", label: "Prepare" },
   { to: "/timeline", label: "Timeline" },
   { to: "/tracker", label: "Tracker" },
   { to: "/quiz", label: "Quiz" },
