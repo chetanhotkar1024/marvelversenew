@@ -179,6 +179,10 @@ function TitlePage() {
                   ))}
                 </div>
 
+                <PrepareLinks slug={slug} titleName={title.title} />
+
+
+
                 {isGuest && (
                   <p className="mt-3 text-xs text-muted-foreground">
                     Saved on this device.{" "}
