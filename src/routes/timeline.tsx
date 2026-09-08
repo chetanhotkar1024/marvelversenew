@@ -10,9 +10,8 @@ type Mode = "release" | "chronological" | "timeline";
 type SortDir = "asc" | "desc";
 
 export const Route = createFileRoute("/timeline")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    prepare: typeof search['prepare'] === "string" ? (search['prepare'] as string) : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { prepare?: string } =>
+    typeof search['prepare'] === "string" ? { prepare: search['prepare'] } : {},
   head: () => ({
     meta: [
       { title: "Marvel Story Timeline — MarvelVerse" },
@@ -184,7 +183,6 @@ function TimelinePage() {
                     index={i + 1}
                     mode={mode}
                     entryStatus={get(t.slug).status}
-              highlight={planSlugs.has(t.slug)}
                     highlight={planSlugs.has(t.slug)}
                     onWatched={() => setStatus(t.slug, "watched")}
                   />
