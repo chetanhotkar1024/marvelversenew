@@ -1,14 +1,17 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
-import { isSeries, timelineYear, titles, universes, type Title } from "@/data/catalog";
+import { getTitle, isSeries, timelineYear, titles, universes, type Title } from "@/data/catalog";
 import { useLibrary } from "@/lib/library";
+import { usePrepareGraph } from "@/lib/prepare/use-prepare";
 import { cn } from "@/lib/utils";
 
 type Mode = "release" | "chronological" | "timeline";
 type SortDir = "asc" | "desc";
 
 export const Route = createFileRoute("/timeline")({
+  validateSearch: (search: Record<string, unknown>): { prepare?: string } =>
+    typeof search['prepare'] === "string" ? { prepare: search['prepare'] } : {},
   head: () => ({
     meta: [
       { title: "Marvel Story Timeline — MarvelVerse" },
@@ -56,6 +59,13 @@ function eraLabel(year: number): string {
 
 function TimelinePage() {
   const { get, setStatus } = useLibrary();
+  const { prepare } = Route.useSearch();
+  const { graph } = usePrepareGraph(prepare ?? "");
+  const prepareTarget = prepare ? getTitle(prepare) : undefined;
+  const planSlugs = useMemo(
+    () => new Set((prepare && graph ? graph.items : []).map((i) => i.slug)),
+    [prepare, graph],
+  );
   const [mode, setMode] = useState<Mode>("release");
   const [universe, setUniverse] = useState("all");
   const [dir, setDir] = useState<SortDir>("asc");
@@ -94,6 +104,21 @@ function TimelinePage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <h1 className="display-title text-4xl sm:text-5xl">The Marvel timeline</h1>
+      {prepareTarget && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/60 bg-surface p-3">
+          <p className="text-sm">
+            Highlighting the {planSlugs.size} titles in your preparation for{" "}
+            <span className="font-semibold">{prepareTarget.title}</span>.
+          </p>
+          <Link
+            to="/prepare/$slug"
+            params={{ slug: prepareTarget.slug }}
+            className="rounded-full border border-border px-3 py-1 text-xs"
+          >
+            Back to plan
+          </Link>
+        </div>
+      )}
       <p className="mt-2 text-sm text-muted-foreground">{activeMode.hint}</p>
 
       <div className="mt-6 flex flex-wrap gap-2">
@@ -158,6 +183,7 @@ function TimelinePage() {
                     index={i + 1}
                     mode={mode}
                     entryStatus={get(t.slug).status}
+                    highlight={planSlugs.has(t.slug)}
                     onWatched={() => setStatus(t.slug, "watched")}
                   />
                 ))}
@@ -174,6 +200,7 @@ function TimelinePage() {
               index={i + 1}
               mode={mode}
               entryStatus={get(t.slug).status}
+              highlight={planSlugs.has(t.slug)}
               onWatched={() => setStatus(t.slug, "watched")}
             />
           ))}
@@ -189,12 +216,14 @@ function TimelineRow({
   mode,
   entryStatus,
   onWatched,
+  highlight = false,
 }: {
   t: Title;
   index: number;
   mode: Mode;
   entryStatus: string;
   onWatched: () => void;
+  highlight?: boolean;
 }) {
   const done = entryStatus === "watched" || entryStatus === "masterpiece";
   const setYear = timelineYear(t);
@@ -216,7 +245,12 @@ function TimelineRow({
           done ? "border-primary bg-primary" : "border-border bg-background",
         )}
       />
-      <div className="panel flex items-center gap-3 p-3 sm:gap-4">
+      <div
+        className={cn(
+          "panel flex items-center gap-3 p-3 sm:gap-4",
+          highlight && "border-primary ring-1 ring-primary/40",
+        )}
+      >
         <span className="hidden w-8 shrink-0 text-center text-xs font-semibold text-muted-foreground sm:block">
           {index}
         </span>
