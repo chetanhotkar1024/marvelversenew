@@ -16,6 +16,8 @@ import {
 import { TitleGrid } from "@/components/title-card";
 import { getTitle, isSeries, titles, universes } from "@/data/catalog";
 import { STATUS_LABEL, STATUS_OPTIONS, useLibrary, type WatchStatus } from "@/lib/library";
+import { formatRuntime, totals } from "@/lib/prepare/engine";
+import { useActivePreparation, usePrepareGraph } from "@/lib/prepare/use-prepare";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/tracker")({
@@ -158,6 +160,8 @@ function Tracker() {
           </div>
         </div>
       </div>
+
+      <ActivePreparation />
 
       <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
         <AlertDialogContent>
@@ -323,5 +327,58 @@ function pill(active: boolean) {
     active
       ? "border-primary bg-primary text-primary-foreground"
       : "border-border text-muted-foreground hover:border-primary hover:text-foreground",
+  );
+}
+
+function ActivePreparation() {
+  const { active } = useActivePreparation();
+  const { entries } = useLibrary();
+  const { graph } = usePrepareGraph(active ?? "");
+  const target = active ? getTitle(active) : undefined;
+
+  if (!active || !target || !graph) {
+    return (
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border p-4">
+        <p className="text-sm text-muted-foreground">
+          No active preparation. Pick an upcoming Marvel project and see exactly what to watch first.
+        </p>
+        <Link
+          to="/prepare"
+          className="rounded-full border border-primary px-4 py-1.5 text-sm font-semibold text-primary"
+        >
+          Start preparing
+        </Link>
+      </div>
+    );
+  }
+
+  const isWatched = (slug: string) => WATCHED_STATES.includes(entries[slug]?.status ?? ("none" as WatchStatus));
+  const stats = totals(
+    graph.items.filter((i) => i.importance === "essential" || i.importance === "recommended"),
+    isWatched,
+  );
+
+  return (
+    <div className="mt-6 rounded-xl border border-border bg-surface p-4">
+      <p className="text-xs uppercase tracking-wide text-muted-foreground">Active preparation</p>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="display-title text-xl">{target.title}</p>
+          <p className="text-sm text-muted-foreground">
+            {stats.watched}/{stats.total} watched · {formatRuntime(stats.remainingRuntime)} remaining
+          </p>
+        </div>
+        <Link
+          to="/prepare/$slug"
+          params={{ slug: active }}
+          className="rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground"
+        >
+          Continue preparation
+        </Link>
+      </div>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-secondary">
+        <div className="h-full rounded-full bg-primary" style={{ width: `${stats.percent}%` }} />
+      </div>
+    </div>
   );
 }
